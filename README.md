@@ -1,49 +1,73 @@
-# z-index-visualizer README
+# Z-Index Visualizer
 
-## Description
-
-The z-index-visualizer is a Visual Studio Code extension designed to help developers visualize and manage the z-index CSS property in their projects. This tool provides an intuitive interface to see the stacking context of elements, making it easier to debug and optimize the layering of elements on a webpage. With this extension, you can quickly identify z-index conflicts and ensure that your elements are displayed as intended.
-
-## Features
-
-- **Chart.js Rendering**: Visualize all the objects with a `z-index` attribute in a CSS file using an interactive chart powered by Chart.js.
-- **Table View**: Render a detailed table displaying each HTML tag and its associated `z-index` value for easy reference.
-- **Three.js DOM Visualization**: Explore an interactive 3D rendering of the DOM, highlighting selected HTML elements with `z-index` values for a comprehensive view of the stacking context.
-
-## Deployment and Development
-
-To package and deploy the z-index-visualizer extension locally, follow these steps:
-
-1. **Install VSCE**:  
-  Ensure you have the Visual Studio Code Extension Manager (VSCE) installed. You can install it globally using npm:  
-  ```bash
-  npm install -g @vscode/vsce
-  ```
-
-2. **Create the VSCE Package**:  
-  Run the following command in the root directory of the project to generate the `.vsix` package:  
-  ```bash
-  vsce package
-  ```
-
-3. **Install the Extension Locally**:  
-  Use the generated `.vsix` file to install the extension in Visual Studio Code:  
-  ```bash
-  code --install-extension <your-extension-name>.vsix
-  ```
-
-4. **For Developers**:  
-  - Install Node.js if not already installed.
-  - Run the following command to compile the project:  
-    ```bash
-    npm run compile
-    ```
-  - Open the project in Visual Studio Code and press `F5` to launch a local testing environment. Use the generated `out` file to test the extension on a CSS file.
-
-
+**See your CSS stacking order before it bites you.** A VS Code extension that
+turns a stylesheet's `z-index` values into a bar chart, a selector table, and
+a 3D model of the matching HTML, and jumps you back to the declaration when
+you click a layer.
 
 https://github.com/user-attachments/assets/3c2664f3-7ede-4140-b23d-51148206f1e8
 
+> Not on the VS Code Marketplace yet. Install it from a `.vsix` (below).
 
+## Features
 
-**Enjoy!**
+- **Chart view**: every rule with a `z-index`, plotted with Chart.js so
+  clashes (two modals both at `9999`) stand out.
+- **Table view**: each HTML element and the `z-index` it ends up with.
+- **3D view**: the HTML from the sibling `.html` file rendered with three.js.
+  Each matched element is a box raised by its `z-index` and sized by its
+  width/height/margin/padding. Orbit and zoom with the mouse; click a box to
+  jump to its rule in the CSS file.
+- **Editor highlights**: toggle highlighting of every `z-index` declaration in
+  the stylesheet.
+- **Explorer tree**: a "Z-Index Hierarchy" view lists the parsed rules.
+
+## Usage
+
+1. Put the stylesheet next to an HTML file with the same name
+   (`styles.css` + `styles.html`; see `test.css` / `test.html` in this repo).
+2. Open the `.css` file and run **Z-Index Visualizer: Parse Z-Index** from the
+   Command Palette.
+3. The visualizer opens beside the editor.
+
+Limitations: rules are matched to HTML elements by exact `#id`, `.class` or
+tag selectors, so compound/descendant selectors and inline styles aren't
+reflected in the 3D view yet. Lengths are read as plain numbers (`px`).
+
+## Install
+
+```bash
+npm install
+npx @vscode/vsce package          # builds z-index-visualizer-0.0.1.vsix
+code --install-extension z-index-visualizer-0.0.1.vsix
+```
+
+## Development
+
+```bash
+npm install
+npm run compile                   # or: npm run watch
+npm run lint
+npm run check:webview             # renders the webview in headless Chromium (needs Playwright)
+```
+
+Press `F5` in VS Code to launch an Extension Development Host, then open
+`test.css`.
+
+## What's technically interesting
+
+- **Two parsers, one model**: PostCSS walks the stylesheet's rules and
+  declarations; cheerio walks the HTML and joins each element to its rule.
+  The result drives all three views.
+- **Webview ↔ editor round trip**: clicking a 3D box raycasts to the mesh,
+  posts a message back to the extension host, and the extension moves the
+  editor's cursor to that rule. The highlight toggle goes the same way with
+  editor decorations.
+- **Offline webview**: Chart.js and three.js ship inside the extension and
+  load through `asWebviewUri`, so the views work without a network and the
+  library versions can't drift (a floating CDN URL for three.js's
+  OrbitControls broke the 3D view once three.js removed `examples/js`).
+
+## License
+
+MIT
