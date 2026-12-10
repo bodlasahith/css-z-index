@@ -1,14 +1,24 @@
 {
   "name": "z-index-visualizer",
   "displayName": "Z-Index Visualizer",
-  "description": "",
+  "description": "See your CSS stacking order: a z-index chart, a selector table, and a 3D view of the matching HTML, with jump-to-declaration.",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.96.0"
   },
   "categories": [
+    "Visualization",
     "Other"
   ],
+  "keywords": [
+    "css",
+    "z-index",
+    "stacking context",
+    "layers",
+    "visualizer",
+    "three.js"
+  ],
+  "license": "MIT",
   "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
@@ -23,9 +33,18 @@
     "commands": [
       {
         "command": "extension.parseZIndex",
-        "title": "Parse Z-Index"
+        "title": "Parse Z-Index",
+        "category": "Z-Index Visualizer"
       }
-    ]
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "extension.parseZIndex",
+          "when": "editorLangId == css"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
@@ -34,7 +53,8 @@
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
     "test": "vscode-test",
-    "clean": "rm -rf out"
+    "clean": "rm -rf out",
+    "check:webview": "npm run compile && node scripts/check-webview.js"
   },
   "devDependencies": {
     "@types/jquery": "^3.5.32",
@@ -49,14 +69,20 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
+    "chart.js": "^4.6.3",
     "cheerio": "^1.0.0",
     "domhandler": "^5.0.3",
     "fs": "^0.0.1-security",
     "jquery": "^3.7.1",
-    "postcss": "^8.5.1"
+    "postcss": "^8.5.1",
+    "three": "0.128.0"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/bodlasahith/css-z-index.git"
-  }
+  },
+  "bugs": {
+    "url": "https://github.com/bodlasahith/css-z-index/issues"
+  },
+  "homepage": "https://github.com/bodlasahith/css-z-index#readme"
 }
