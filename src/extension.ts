@@ -99,14 +99,31 @@ function createWebview(
     top: string;
     bottom: string;
   }[],
-  cssDocument: vscode.TextDocument
+  cssDocument: vscode.TextDocument,
+  extensionUri: vscode.Uri
 ) {
+  // Chart.js and three.js ship inside the extension (node_modules) instead of
+  // coming from a CDN: the views work offline, and the versions can't drift.
+  const nodeModules = vscode.Uri.joinPath(extensionUri, "node_modules");
   const panel = vscode.window.createWebviewPanel(
     "zIndexVisualizer",
     "Z-Index Visualizer",
     { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
-    { enableScripts: true }
+    { enableScripts: true, localResourceRoots: [nodeModules] }
   );
+  const webviewLibs: WebviewLibs = {
+    three: panel.webview
+      .asWebviewUri(vscode.Uri.joinPath(nodeModules, "three", "build", "three.min.js"))
+      .toString(),
+    orbitControls: panel.webview
+      .asWebviewUri(
+        vscode.Uri.joinPath(nodeModules, "three", "examples", "js", "controls", "OrbitControls.js")
+      )
+      .toString(),
+    chart: panel.webview
+      .asWebviewUri(vscode.Uri.joinPath(nodeModules, "chart.js", "dist", "chart.umd.js"))
+      .toString(),
+  };
 
   const cssFilePath = vscode.window.activeTextEditor?.document.uri.fsPath;
   if (!cssFilePath) {
@@ -197,7 +214,7 @@ function createWebview(
     });
   });
 
-  panel.webview.html = getWebviewContent(zIndexData, htmlStructure);
+  panel.webview.html = getWebviewContent(zIndexData, htmlStructure, webviewLibs);
 
   // Keep track of highlights state
   let highlightsEnabled = false;
@@ -223,8 +240,11 @@ function createWebview(
   });
 }
 
+// Webview URIs of the bundled chart/3D libraries
+type WebviewLibs = { three: string; orbitControls: string; chart: string };
+
 // Helper function to generate the webview HTML content
-function getWebviewContent(
+export function getWebviewContent(
   zIndexData: { selector: string; value: string }[],
   htmlStructure: {
     tag: string;
@@ -247,7 +267,8 @@ function getWebviewContent(
     right: number;
     top: number;
     bottom: number;
-  }[]
+  }[],
+  libs: WebviewLibs
 ) {
   const labels = zIndexData.map((item) => item.selector);
   const data = zIndexData.map((item) => parseInt(item.value, 10));
@@ -258,9 +279,9 @@ function getWebviewContent(
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/three/examples/js/controls/OrbitControls.js"></script>
+      <script src="${libs.three}"></script>
+      <script src="${libs.chart}"></script>
+      <script src="${libs.orbitControls}"></script>
       <style>
         body {
           font-family: Arial, sans-serif;
@@ -719,7 +740,7 @@ export function activate(context: vscode.ExtensionContext) {
         outputChannel.appendLine(JSON.stringify(zIndexes, null, 2)); // Pretty print
         outputChannel.show(); // Opens the output channel
 
-        createWebview(zIndexes, document);
+        createWebview(zIndexes, document, context.extensionUri);
         highlightZIndexDeclarations(zIndexes, document);
       } else {
         vscode.window.showWarningMessage("Please open a CSS file to parse z-index values.");

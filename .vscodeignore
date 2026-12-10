@@ -9,3 +9,12 @@ vsc-extension-quickstart.md
 **/*.map
 **/*.ts
 **/.vscode-test.*
+scripts/**
+test.css
+test.html
+# three.js is large; ship only the two files the webview loads
+node_modules/three/**
+!node_modules/three/package.json
+!node_modules/three/LICENSE
+!node_modules/three/build/three.min.js
+!node_modules/three/examples/js/controls/OrbitControls.js
