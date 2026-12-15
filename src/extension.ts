@@ -1,8 +1,6 @@
 import * as vscode from "vscode";
 import * as fs from "fs";
-import postcss from "postcss";
-import { load } from "cheerio";
-import { Element } from "domhandler";
+import { buildHtmlStructure, HtmlNode, parseZIndexRules, ZIndexRule } from "./parse";
 
 class ZIndexItem extends vscode.TreeItem {
   constructor(public readonly label: string, public readonly zIndex: string) {
@@ -79,26 +77,7 @@ function toggleHighlights(
 }
 
 function createWebview(
-  zIndexData: {
-    selector: string;
-    value: string;
-    width: string;
-    height: string;
-    margin: string;
-    padding: string;
-    marginTop: string;
-    marginBottom: string;
-    marginLeft: string;
-    marginRight: string;
-    paddingTop: string;
-    paddingBottom: string;
-    paddingLeft: string;
-    paddingRight: string;
-    left: string;
-    right: string;
-    top: string;
-    bottom: string;
-  }[],
+  zIndexData: ZIndexRule[],
   cssDocument: vscode.TextDocument,
   extensionUri: vscode.Uri
 ) {
@@ -137,82 +116,7 @@ function createWebview(
     return;
   }
 
-  const htmlContent = fs.readFileSync(htmlFilePath, "utf-8");
-  const $ = load(htmlContent);
-
-  // Extract DOM structure
-  const htmlStructure: {
-    tag: string;
-    id: string;
-    classList: string[];
-    zIndex: number;
-    width: number;
-    height: number;
-    margin: number;
-    padding: number;
-    marginTop: number;
-    marginBottom: number;
-    marginLeft: number;
-    marginRight: number;
-    paddingTop: number;
-    paddingBottom: number;
-    paddingLeft: number;
-    paddingRight: number;
-    left: number;
-    right: number;
-    top: number;
-    bottom: number;
-  }[] = [];
-  $("*").each((_, element) => {
-    const tag = (element as Element).tagName;
-    const id = $(element).attr("id") || "";
-    const classList = ($(element).attr("class") || "").split(/\s+/);
-    const selector = id ? `#${id}` : classList.length ? `.${classList.join(".")}` : tag;
-
-    // Match selector with CSS data
-    const zIndexEntry = zIndexData.find((entry) => entry.selector === selector);
-    const zIndex = zIndexEntry ? parseInt(zIndexEntry.value, 10) : 0;
-
-    const width = zIndexEntry ? parseInt(zIndexEntry.width, 10) : 0;
-    const height = zIndexEntry ? parseInt(zIndexEntry.height, 10) : 0;
-    const margin = zIndexEntry ? parseInt(zIndexEntry.margin, 10) : 0;
-    const padding = zIndexEntry ? parseInt(zIndexEntry.padding, 10) : 0;
-    const marginTop = zIndexEntry ? parseInt(zIndexEntry.marginTop, 10) : 0;
-    const marginBottom = zIndexEntry ? parseInt(zIndexEntry.marginBottom, 10) : 0;
-    const marginLeft = zIndexEntry ? parseInt(zIndexEntry.marginLeft, 10) : 0;
-    const marginRight = zIndexEntry ? parseInt(zIndexEntry.marginRight, 10) : 0;
-    const paddingTop = zIndexEntry ? parseInt(zIndexEntry.paddingTop, 10) : 0;
-    const paddingBottom = zIndexEntry ? parseInt(zIndexEntry.paddingBottom, 10) : 0;
-    const paddingLeft = zIndexEntry ? parseInt(zIndexEntry.paddingLeft, 10) : 0;
-    const paddingRight = zIndexEntry ? parseInt(zIndexEntry.paddingRight, 10) : 0;
-    const left = zIndexEntry ? parseInt(zIndexEntry.left, 10) : 0;
-    const right = zIndexEntry ? parseInt(zIndexEntry.right, 10) : 0;
-    const top = zIndexEntry ? parseInt(zIndexEntry.top, 10) : 0;
-    const bottom = zIndexEntry ? parseInt(zIndexEntry.bottom, 10) : 0;
-
-    htmlStructure.push({
-      tag,
-      id,
-      classList,
-      zIndex,
-      width,
-      height,
-      margin,
-      padding,
-      marginTop,
-      marginBottom,
-      marginLeft,
-      marginRight,
-      paddingTop,
-      paddingBottom,
-      paddingLeft,
-      paddingRight,
-      left,
-      right,
-      top,
-      bottom,
-    });
-  });
+  const htmlStructure = buildHtmlStructure(fs.readFileSync(htmlFilePath, "utf-8"), zIndexData);
 
   panel.webview.html = getWebviewContent(zIndexData, htmlStructure, webviewLibs);
 
@@ -246,28 +150,7 @@ type WebviewLibs = { three: string; orbitControls: string; chart: string };
 // Helper function to generate the webview HTML content
 export function getWebviewContent(
   zIndexData: { selector: string; value: string }[],
-  htmlStructure: {
-    tag: string;
-    id: string;
-    classList: string[];
-    zIndex: number;
-    width: number;
-    height: number;
-    margin: number;
-    padding: number;
-    marginTop: number;
-    marginBottom: number;
-    marginLeft: number;
-    marginRight: number;
-    paddingTop: number;
-    paddingBottom: number;
-    paddingLeft: number;
-    paddingRight: number;
-    left: number;
-    right: number;
-    top: number;
-    bottom: number;
-  }[],
+  htmlStructure: HtmlNode[],
   libs: WebviewLibs
 ) {
   const labels = zIndexData.map((item) => item.selector);
@@ -626,108 +509,7 @@ export function activate(context: vscode.ExtensionContext) {
       const document = editor.document;
 
       if (document.languageId === "css") {
-        const cssContent = document.getText();
-        const root = postcss.parse(cssContent);
-
-        const zIndexes: {
-          selector: string;
-          value: string;
-          width: string;
-          height: string;
-          margin: string;
-          padding: string;
-          marginTop: string;
-          marginBottom: string;
-          marginLeft: string;
-          marginRight: string;
-          paddingTop: string;
-          paddingBottom: string;
-          paddingLeft: string;
-          paddingRight: string;
-          left: string;
-          right: string;
-          top: string;
-          bottom: string;
-        }[] = [];
-
-        root.walkRules((rule) => {
-          let zIndexValue = "0";
-          let widthValue = "0";
-          let heightValue = "0";
-          let marginValue = "0";
-          let paddingValue = "0";
-          let marginTop = "0";
-          let marginBottom = "0";
-          let marginLeft = "0";
-          let marginRight = "0";
-          let paddingTop = "0";
-          let paddingBottom = "0";
-          let paddingLeft = "0";
-          let paddingRight = "0";
-          let leftValue = "0";
-          let rightValue = "0";
-          let topValue = "0";
-          let bottomValue = "0";
-
-          rule.walkDecls((decl) => {
-            if (decl.prop === "z-index") {
-              zIndexValue = decl.value;
-            } else if (decl.prop === "width") {
-              widthValue = decl.value;
-            } else if (decl.prop === "height") {
-              heightValue = decl.value;
-            } else if (decl.prop === "margin") {
-              marginValue = decl.value;
-            } else if (decl.prop === "padding") {
-              paddingValue = decl.value;
-            } else if (decl.prop === "margin-top") {
-              marginTop = decl.value;
-            } else if (decl.prop === "margin-bottom") {
-              marginBottom = decl.value;
-            } else if (decl.prop === "margin-left") {
-              marginLeft = decl.value;
-            } else if (decl.prop === "margin-right") {
-              marginRight = decl.value;
-            } else if (decl.prop === "padding-top") {
-              paddingTop = decl.value;
-            } else if (decl.prop === "padding-bottom") {
-              paddingBottom = decl.value;
-            } else if (decl.prop === "padding-left") {
-              paddingLeft = decl.value;
-            } else if (decl.prop === "padding-right") {
-              paddingRight = decl.value;
-            } else if (decl.prop === "left") {
-              leftValue = decl.value;
-            } else if (decl.prop === "right") {
-              rightValue = decl.value;
-            } else if (decl.prop === "top") {
-              topValue = decl.value;
-            } else if (decl.prop === "bottom") {
-              bottomValue = decl.value;
-            }
-          });
-
-          zIndexes.push({
-            selector: rule.selector,
-            value: zIndexValue,
-            width: widthValue,
-            height: heightValue,
-            margin: marginValue,
-            padding: paddingValue,
-            marginTop,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            paddingTop,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            left: leftValue,
-            right: rightValue,
-            top: topValue,
-            bottom: bottomValue,
-          });
-        });
+        const zIndexes = parseZIndexRules(document.getText());
 
         zIndexProvider.refresh(zIndexes);
         vscode.window.showInformationMessage("Z-Index values visualized!");

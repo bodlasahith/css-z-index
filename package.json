@@ -54,7 +54,8 @@
     "lint": "eslint src",
     "test": "vscode-test",
     "clean": "rm -rf out",
-    "check:webview": "npm run compile && node scripts/check-webview.js"
+    "check:webview": "npm run compile && node scripts/check-webview.js",
+    "test:parse": "npm run compile && node --test scripts/test-parse.js"
   },
   "devDependencies": {
     "@types/jquery": "^3.5.32",
