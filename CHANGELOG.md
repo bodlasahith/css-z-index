@@ -10,12 +10,16 @@ All notable changes to the "z-index-visualizer" extension are documented here
   path (`three/examples/js/...`) that three.js removed in r148. Chart.js and
   three.js (r128) are now bundled with the extension and served from it, so
   the views also work offline.
+- Rules with a plain tag selector (e.g. `nav { z-index: 5 }`) never matched
+  any element in the 3D view: class-less elements got the selector `.`.
 
 ### Changed
 - Marketplace metadata: description, keywords, "Visualization" category,
   license, and a Command Palette entry that only shows for CSS files.
 - The `.vsix` ships only the two three.js files it needs (about 2 MB instead
   of about 9 MB).
+- CSS/HTML parsing moved to `src/parse.ts` with unit tests
+  (`npm run test:parse`); README screenshots of the chart, table and 3D view.
 
 ## [0.0.1]
 

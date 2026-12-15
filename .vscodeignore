@@ -18,3 +18,6 @@ node_modules/three/**
 !node_modules/three/LICENSE
 !node_modules/three/build/three.min.js
 !node_modules/three/examples/js/controls/OrbitControls.js
+
+# README images are linked from GitHub, not shipped
+media/**

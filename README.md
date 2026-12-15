@@ -7,6 +7,13 @@ you click a layer.
 
 https://github.com/user-attachments/assets/3c2664f3-7ede-4140-b23d-51148206f1e8
 
+| Chart | Table | 3D view |
+| --- | --- | --- |
+| ![z-index bar chart](media/chart.png) | ![selector table](media/table.png) | ![3D stacking view](media/3d.png) |
+
+<sub>Rendered from this repo's `test.css` + `test.html` by `npm run check:webview -- --screenshots media`
+(the extension's real webview HTML in headless Chromium, outside VS Code, so no editor theme).</sub>
+
 > Not on the VS Code Marketplace yet. Install it from a `.vsix` (below).
 
 ## Features
@@ -48,7 +55,9 @@ code --install-extension z-index-visualizer-0.0.1.vsix
 npm install
 npm run compile                   # or: npm run watch
 npm run lint
+npm run test:parse                # unit tests for the CSS/HTML parser (no VS Code needed)
 npm run check:webview             # renders the webview in headless Chromium (needs Playwright)
+                                  # add `-- --screenshots media` to refresh the README images
 ```
 
 Press `F5` in VS Code to launch an Extension Development Host, then open
