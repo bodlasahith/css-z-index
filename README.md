@@ -14,7 +14,8 @@ https://github.com/user-attachments/assets/3c2664f3-7ede-4140-b23d-51148206f1e8
 <sub>Rendered from this repo's `test.css` + `test.html` by `npm run check:webview -- --screenshots media`
 (the extension's real webview HTML in headless Chromium, outside VS Code, so no editor theme).</sub>
 
-> Not on the VS Code Marketplace yet. Install it from a `.vsix` (below).
+> The Marketplace currently has an older 0.0.1 build whose 3D view no longer
+> loads. Until 0.1.0 is published there, install it from a `.vsix` (below).
 
 ## Features
 
@@ -45,8 +46,17 @@ reflected in the 3D view yet. Lengths are read as plain numbers (`px`).
 
 ```bash
 npm install
-npx @vscode/vsce package          # builds z-index-visualizer-0.0.1.vsix
-code --install-extension z-index-visualizer-0.0.1.vsix
+npx @vscode/vsce package          # builds z-index-visualizer-0.1.0.vsix
+code --install-extension z-index-visualizer-0.1.0.vsix
+```
+
+## Publishing (maintainer)
+
+Publisher: `SahithBodla`. Bump `version` and move the CHANGELOG entry, then:
+
+```bash
+npx @vscode/vsce login SahithBodla   # Azure DevOps PAT with Marketplace > Manage
+npx @vscode/vsce publish
 ```
 
 ## Development

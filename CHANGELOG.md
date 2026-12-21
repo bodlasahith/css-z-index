@@ -3,7 +3,7 @@
 All notable changes to the "z-index-visualizer" extension are documented here
 (format: [Keep a Changelog](http://keepachangelog.com/)).
 
-## [Unreleased]
+## [0.1.0] - unreleased (publish pending)
 
 ### Fixed
 - 3D view failed to load: it pulled `OrbitControls.js` from an unpinned CDN
@@ -14,7 +14,8 @@ All notable changes to the "z-index-visualizer" extension are documented here
   any element in the 3D view: class-less elements got the selector `.`.
 
 ### Changed
-- Marketplace metadata: description, keywords, "Visualization" category,
+- Marketplace metadata: publisher `SahithBodla`, 128×128 icon, description,
+  keywords, "Visualization" category,
   license, and a Command Palette entry that only shows for CSS files.
 - The `.vsix` ships only the two three.js files it needs (about 2 MB instead
   of about 9 MB).

@@ -1,8 +1,10 @@
 {
   "name": "z-index-visualizer",
   "displayName": "Z-Index Visualizer",
+  "publisher": "SahithBodla",
   "description": "See your CSS stacking order: a z-index chart, a selector table, and a 3D view of the matching HTML, with jump-to-declaration.",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -85,5 +87,9 @@
   "bugs": {
     "url": "https://github.com/bodlasahith/css-z-index/issues"
   },
-  "homepage": "https://github.com/bodlasahith/css-z-index#readme"
+  "homepage": "https://github.com/bodlasahith/css-z-index#readme",
+  "galleryBanner": {
+    "color": "#1b1f2e",
+    "theme": "dark"
+  }
 }

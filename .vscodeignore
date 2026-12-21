@@ -21,3 +21,6 @@ node_modules/three/**
 
 # README images are linked from GitHub, not shipped
 media/**
+
+# icon source (the .png is shipped)
+images/icon.svg
