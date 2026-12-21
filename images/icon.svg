@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#1b1f2e"/>
+  <!-- three stacked layers in isometric-ish offset: back to front -->
+  <g stroke="#0f1320" stroke-width="2" stroke-linejoin="round">
+    <polygon points="64,30 104,50 64,70 24,50" fill="#3b4a8c"/>
+    <polygon points="64,46 104,66 64,86 24,66" fill="#4f7bd9" opacity="0.95"/>
+    <polygon points="64,62 104,82 64,102 24,82" fill="#7cc4ff" opacity="0.95"/>
+  </g>
+  <text x="64" y="121" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#e8ecf7" text-anchor="middle">z</text>
+</svg>
